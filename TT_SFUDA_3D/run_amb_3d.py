@@ -106,6 +106,7 @@ if __name__ == "__main__":
     ap.add_argument("--lr", type=float, default=None)
     ap.add_argument("--chunk", type=int, default=1, help="Stage I micro-batch (1 fits a T4)")
     ap.add_argument("--break_pt", type=int, default=25, help="iterations per epoch - 1 (original: 25); lower only for smoke tests")
+    ap.add_argument("--skip_direct", action="store_true", help="bo qua danh gia Direct (da co so tu lan chay truoc)")
     ap.add_argument("--cache_dir", default="/kaggle/working/cache3d")
     ap.add_argument("--out_json", required=True)
     cli = ap.parse_args()
@@ -139,7 +140,7 @@ if __name__ == "__main__":
 
     # ---- source-only (Direct) on both views -------------------------------------------------------------------
     source = load_source(args).eval()
-    if "direct" not in res:
+    if "direct" not in res and not cli.skip_direct:
         d = eval_views(source, source, eval_loader, eval_names)
         res["direct"] = {k: summarize(v, lists) for k, v in d.items()}
         save()
